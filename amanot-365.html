@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="আমানত ৩৬৫" />
+    <title>আমানত ৩৬৫ — ৩৬৫ দিনের ব্যক্তিগত সঞ্চয় চ্যালেঞ্জ</title>
+
+    <!-- Inline SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23047857'/%3E%3Cpath d='M50 18c-14 0-26 11-26 26v14c0 9 7 16 16 16h20c9 0 16-7 16-16V44c0-15-12-26-26-26z' fill='none' stroke='%23fef3c7' stroke-width='5'/%3E%3Ctext x='50' y='63' font-family='sans-serif' font-size='38' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3E%E0%A7%B3%3C/text%3E%3C/svg%3E" />
+
+    <!-- Google Fonts: Noto Sans Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --emerald-light: #0f2922;
+            --emerald-border: #1e4d3f;
+            --gold: #f59e0b;
+            --gold-bg: #2b2113;
+            --bg: #0b1220;
+            --card: #131c31;
+            --surface: #1e293b;
+            --input-bg: #0f172a;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --border: #26324d;
+            --danger: #ef4444;
+            --danger-bg: #2a1a1f;
+            --warn: #fbbf24;
+            --warn-bg: #2b2113;
+            --radius: 20px;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        html, body, button, input, select, textarea {
+            font-family: 'Noto Sans Bengali', system-ui, sans-serif;
+        }
+
+        html, body {
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        .hero-amount,
+        .stat-box .value,
+        .cell-btn .num,
+        .cell-btn .amt,
+        .day-badge,
+        .row-amount,
+        .deposit-preview .big-taka,
+        .ring-center,
+        .nav-badge {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* App Shell */
+        .app-shell {
+            max-width: 1120px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 84px;
+        }
+
+        @media (min-width: 900px) {
+            .app-shell {
+                padding-bottom: 24px;
+            }
+        }
+
+        /* Header */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(19, 28, 49, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 16px;
+        }
+
+        .header-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25);
+        }
+
+        .brand-text h1 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+
+        .brand-text p {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .sync-pill .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #64748b;
+        }
+
+        .sync-pill.synced { background: var(--emerald-light); border-color: var(--emerald-border); color: #6ee7b7; }
+        .sync-pill.synced .dot { background: var(--emerald); }
+        .sync-pill.syncing { background: var(--gold-bg); border-color: #92400e; color: #fde68a; }
+        .sync-pill.syncing .dot { background: var(--gold); animation: pulse 1s infinite; }
+        .sync-pill.conflict, .sync-pill.error { background: var(--danger-bg); border-color: #7f1d1d; color: #fecaca; }
+        .sync-pill.conflict .dot, .sync-pill.error .dot { background: var(--danger); }
+
+        .profile-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--emerald-border);
+            background: var(--emerald-light);
+            color: #6ee7b7;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .profile-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Desktop Navigation */
+        .desktop-nav {
+            display: none;
+            gap: 6px;
+            padding: 12px 16px 0;
+            flex-wrap: wrap;
+        }
+
+        @media (min-width: 900px) {
+            .desktop-nav { display: flex; }
+        }
+
+        .desktop-nav button {
+            padding: 9px 18px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .desktop-nav button.active {
+            background: var(--emerald-dark);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .tab-view { display: none; flex-direction: column; gap: 16px; }
+        .tab-view.active { display: flex; animation: fadeIn 0.2s ease; }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            padding: 18px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* Hero Card */
+        .hero-card {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+            color: #f8fafc;
+            border: 1px solid #059669;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-card::after {
+            content: '';
+            position: absolute;
+            right: -50px;
+            top: -50px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+        }
+
+        .hero-grid {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-label {
+            font-size: 12px;
+            color: #d1fae5;
+            font-weight: 500;
+        }
+
+        .hero-amount {
+            font-size: 32px;
+            font-weight: 700;
+            color: #fef3c7;
+            line-height: 1.15;
+            margin: 2px 0 8px;
+        }
+
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 16px;
+            font-size: 13px;
+            color: #ecfdf5;
+        }
+
+        .ring-wrap {
+            width: 96px;
+            height: 96px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .ring-wrap svg {
+            width: 96px;
+            height: 96px;
+            transform: rotate(-90deg);
+        }
+
+        .ring-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 17px;
+            color: #fff;
+        }
+
+        .ring-center small {
+            font-size: 10px;
+            color: #d1fae5;
+            font-weight: 500;
+        }
+
+        /* Banners */
+        .banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1px solid;
+        }
+
+        .banner.overdue { background: var(--danger-bg); border-color: #7f1d1d; color: #fecaca; }
+        .banner.reminder { background: var(--warn-bg); border-color: #78350f; color: #fde68a; }
+
+        .banner-text strong { display: block; font-size: 14px; font-weight: 700; }
+        .banner-text span { font-size: 12px; opacity: 0.92; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: none;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.12s, background 0.2s, opacity 0.2s;
+            text-decoration: none;
+        }
+
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--emerald-dark); color: #ffffff; }
+        .btn-primary:hover { background: var(--emerald); }
+        .btn-gold { background: #f59e0b; color: #0f172a; }
+        .btn-gold:hover { background: #fbbf24; }
+        .btn-secondary { background: var(--surface); color: #e2e8f0; border: 1px solid #334155; }
+        .btn-secondary:hover { background: #26324d; }
+        .btn-danger { background: var(--danger); color: #ffffff; }
+        .btn-danger-soft { background: var(--danger-bg); color: #fca5a5; border: 1px solid #7f1d1d; }
+        .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+        .btn-full { width: 100%; }
+
+        /* Mini Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        .stat-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-box .label { font-size: 12px; color: var(--muted); font-weight: 500; }
+        .stat-box .value { font-size: 20px; font-weight: 700; color: var(--text); margin-top: 2px; }
+        .stat-box .value.emerald { color: var(--emerald); }
+        .stat-box .value.gold { color: var(--gold); }
+        .stat-box .value.danger { color: var(--danger); }
+
+        /* Range Progress Bars */
+        .range-list { display: flex; flex-direction: column; gap: 10px; }
+        .range-item-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .progress-track {
+            height: 8px;
+            border-radius: 999px;
+            background: var(--surface);
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--emerald-dark), #34d399);
+            transition: width 0.4s ease;
+        }
+
+        /* Quick Action Card */
+        .quick-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--emerald-light);
+            border: 1px solid var(--emerald-border);
+        }
+
+        /* Grid Controls */
+        .grid-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            font-family: inherit;
+            font-size: 14px;
+            background: var(--input-bg);
+            color: #f8fafc;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input::placeholder {
+            color: #64748b;
+        }
+
+        .input:focus {
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+        .chip-row::-webkit-scrollbar { display: none; }
+
+        .chip {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid #334155;
+            background: var(--surface);
+            color: #cbd5e1;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip.active {
+            background: var(--emerald-dark);
+            border-color: var(--emerald);
+            color: #ffffff;
+        }
+
+        .input:focus {
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.12);
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+        .chip-row::-webkit-scrollbar { display: none; }
+
+        .chip {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip.active {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: #fff;
+        }
+
+        /* 1-365 Savings Grid */
+        .savings-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+        @media (min-width: 560px) { .savings-grid { grid-template-columns: repeat(6, 1fr); } }
+        @media (min-width: 768px) { .savings-grid { grid-template-columns: repeat(8, 1fr); } }
+        @media (min-width: 1024px) { .savings-grid { grid-template-columns: repeat(10, 1fr); } }
+
+        .cell-btn {
+            aspect-ratio: 1 / 1;
+            border-radius: 14px;
+            border: 1px solid #334155;
+            background: var(--surface);
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-family: inherit;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.12s, border-color 0.2s, box-shadow 0.2s;
+            user-select: none;
+        }
+
+        .cell-btn:active { transform: scale(0.94); }
+        .cell-btn .num { font-size: 16px; font-weight: 700; line-height: 1; }
+        .cell-btn .amt { font-size: 10px; color: #94a3b8; font-weight: 500; }
+
+        .cell-btn.overdue {
+            background: var(--warn-bg);
+            border: 2px solid #f59e0b;
+            color: #fde68a;
+        }
+        .cell-btn.overdue .amt { color: #fca5a5; font-weight: 700; }
+
+        .cell-btn.today {
+            border: 2px solid var(--emerald);
+            background: var(--emerald-light);
+            color: #ecfdf5;
+            animation: ringPulse 2s infinite;
+        }
+
+        .cell-btn.milestone::after {
+            content: '★';
+            position: absolute;
+            top: 4px;
+            right: 5px;
+            font-size: 10px;
+            color: var(--gold);
+        }
+
+        .cell-btn.done {
+            background: var(--emerald-dark);
+            border-color: var(--emerald);
+            color: #ffffff;
+        }
+        .cell-btn.done .amt { color: #d1fae5; font-weight: 600; }
+        .cell-btn.done.milestone::after { color: #fde68a; }
+
+        .cell-btn.highlight {
+            box-shadow: 0 0 0 4px #fbbf24;
+            transform: scale(1.06);
+            z-index: 2;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .legend span { display: inline-flex; align-items: center; gap: 5px; }
+        .legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+        /* Lists */
+        .item-list { display: flex; flex-direction: column; gap: 10px; }
+        .list-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: var(--surface);
+            border: 1px solid #334155;
+        }
+        .list-row.overdue-row { background: var(--danger-bg); border-color: #7f1d1d; }
+        .row-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .day-badge {
+            min-width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--emerald-dark);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .day-badge.red { background: var(--danger); }
+        .row-info strong { display: block; font-size: 14px; color: var(--text); }
+        .row-info small { display: block; font-size: 12px; color: var(--muted); }
+        .row-amount { font-size: 16px; font-weight: 700; color: #34d399; white-space: nowrap; }
+
+        /* Milestones */
+        .milestone-strip {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+        .milestone-pill {
+            min-width: 78px;
+            padding: 10px 8px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+            background: var(--surface);
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #94a3b8;
+            flex-shrink: 0;
+        }
+        .milestone-pill.achieved {
+            background: var(--gold-bg);
+            border-color: #b45309;
+            color: #fde68a;
+        }
+
+        /* Settings Sections */
+        .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+        .field label { font-size: 13px; font-weight: 600; color: var(--text); }
+        .help-text { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+        .radio-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+            background: var(--surface);
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        .radio-card input { margin-top: 3px; accent-color: var(--emerald); }
+
+        .origin-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: var(--emerald-light);
+            border: 1px solid var(--emerald-border);
+        }
+        .origin-box code {
+            flex: 1;
+            font-size: 12px;
+            color: #6ee7b7;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--muted);
+        }
+        .empty-state .emoji { font-size: 40px; margin-bottom: 8px; }
+        .empty-state h4 { font-size: 16px; color: var(--text); margin-bottom: 4px; }
+
+        /* Bottom Navigation (Mobile) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 45;
+            background: rgba(19, 28, 49, 0.96);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        @media (min-width: 900px) {
+            .bottom-nav { display: none; }
+        }
+
+        .nav-item {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 6px 2px;
+            border-radius: 12px;
+            cursor: pointer;
+            position: relative;
+        }
+        .nav-item .icon { font-size: 19px; line-height: 1; }
+        .nav-item.active { color: var(--emerald); background: var(--emerald-light); font-weight: 700; }
+        .nav-badge {
+            position: absolute;
+            top: 2px;
+            right: 18%;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: var(--danger);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Modals & Bottom Sheets */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(2, 6, 23, 0.72);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        @media (min-width: 600px) {
+            .modal-backdrop { align-items: center; padding: 16px; }
+        }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 460px;
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 24px 24px 0 0;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            animation: slideUp 0.22s ease;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+        @media (min-width: 600px) {
+            .modal-sheet { border-radius: 24px; animation: fadeIn 0.18s ease; }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .modal-header h3 { font-size: 18px; font-weight: 700; color: var(--text); }
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid #334155;
+            background: var(--surface);
+            color: #cbd5e1;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .deposit-preview {
+            background: var(--emerald-light);
+            border: 1px solid var(--emerald-border);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .deposit-preview .big-taka { font-size: 32px; font-weight: 700; color: #34d399; }
+
+        .detail-table {
+            background: var(--surface);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 14px;
+        }
+        .detail-row { display: flex; justify-content: space-between; gap: 12px; }
+        .detail-row span:first-child { color: var(--muted); }
+        .detail-row strong { color: var(--text); text-align: right; word-break: break-word; }
+
+        /* Conflict Comparison */
+        .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 16px; }
+        .compare-box {
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+            background: var(--surface);
+            color: var(--text);
+            font-size: 12px;
+        }
+        .compare-box.drive { background: var(--emerald-light); border-color: var(--emerald-border); }
+
+        /* Toast */
+        .toast-wrap {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 120;
+            width: 92%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast {
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            background: var(--emerald);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
+            text-align: center;
+            animation: fadeIn 0.2s ease;
+        }
+        .toast.gold { background: var(--gold); color: #fff; }
+        .toast.error { background: var(--danger); }
+        .toast.warn { background: #fbbf24; color: #0f172a; }
+
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            padding: 12px 16px 6px;
+        }
+
+        .hidden { display: none !important; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        @keyframes ringPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(4, 120, 87, 0.35); }
+            50% { box-shadow: 0 0 0 5px rgba(4, 120, 87, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Notifications -->
+    <div class="toast-wrap" id="toastWrap"></div>
+
+    <!-- Sticky Header -->
+    <header class="top-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 10.5C5 6.91 7.91 4 11.5 4H12.5C16.09 4 19 6.91 19 10.5V15.5C19 17.99 16.99 20 14.5 20H9.5C7.01 20 5 17.99 5 15.5V10.5Z" stroke="#FEF3C7" stroke-width="1.8"/>
+                        <path d="M9.5 10.5H14.5M12 8.5V15.5C12 16.3 12.6 16.8 13.3 16.8C13.9 16.8 14.3 16.4 14.5 15.9" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>আমানত ৩৬৫</h1>
+                    <p>৩৬৫ দিনের সঞ্চয় চ্যালেঞ্জ</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button type="button" id="syncPill" class="sync-pill">
+                    <span class="dot"></span>
+                    <span id="syncPillText">অফলাইন/লোকাল</span>
+                </button>
+                <button type="button" id="headerProfileBtn" class="profile-btn" title="গুগল ড্রাইভ অ্যাকাউন্ট">
+                    ৳
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-shell">
+        <!-- Desktop Tab Navigation -->
+        <nav class="desktop-nav" aria-label="প্রধান মেনু">
+            <button type="button" data-tab="home" class="active">🏠 হোম</button>
+            <button type="button" data-tab="grid">🔢 ঘরসমূহ (১–৩৬৫)</button>
+            <button type="button" data-tab="overdue">⚠️ বকেয়া <span id="desktopOverdueBadge" class="hidden"></span></button>
+            <button type="button" data-tab="history">📜 ইতিহাস</button>
+            <button type="button" data-tab="settings">⚙️ সেটিংস</button>
+        </nav>
+
+        <main class="main-content">
+
+            <!-- ================= TAB 1: হোম (DASHBOARD) ================= -->
+            <section id="tab-home" class="tab-view active">
+                <!-- Persistent Overdue Alert Banner -->
+                <div id="homeOverdueBanner" class="banner overdue hidden">
+                    <div class="banner-text">
+                        <strong id="homeOverdueTitle">বকেয়া সঞ্চয় রয়েছে!</strong>
+                        <span id="homeOverdueSub">সব বকেয়া পূরণ না হওয়া পর্যন্ত এই সতর্কতা চালু থাকবে।</span>
+                    </div>
+                    <button type="button" class="btn btn-danger btn-sm" id="btnGoOverdue">বকেয়া দেখুন</button>
+                </div>
+
+                <!-- Smart Daily Reminder Banner -->
+                <div id="homeReminderBanner" class="banner reminder hidden">
+                    <div class="banner-text">
+                        <strong>🔔 আজকের সঞ্চয়ের তাগিদ</strong>
+                        <span id="homeReminderText">আজকের নির্ধারিত ঘরটি এখনো জমা দেওয়া হয়নি।</span>
+                    </div>
+                    <button type="button" class="btn btn-gold btn-sm" id="btnReminderDeposit">জমা দিন</button>
+                </div>
+
+                <!-- Hero Progress Card -->
+                <div class="card hero-card">
+                    <div class="hero-grid">
+                        <div>
+                            <div class="hero-label">মোট সঞ্চিত টাকা</div>
+                            <div class="hero-amount" id="heroTotalSaved">৳০</div>
+                            <div class="hero-meta">
+                                <span>লক্ষ্য: <strong>৳৬৬,৭৯৫</strong></span>
+                                <span>সম্পন্ন: <strong id="heroCompleted">০ / ৩৬৫</strong></span>
+                                <span>বাকি: <strong id="heroRemaining">৳৬৬,৭৯৫</strong></span>
+                            </div>
+                        </div>
+                        <div class="ring-wrap">
+                            <svg viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.2)" stroke-width="8" fill="none" />
+                                <circle id="heroRingCircle" cx="50" cy="50" r="42" stroke="#FDE68A" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" />
+                            </svg>
+                            <div class="ring-center">
+                                <span id="heroPct">০%</span>
+                                <small>সম্পন্ন</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Action Card -->
+                <div class="card quick-card">
+                    <div>
+                        <div style="font-size:12px;color:#a7f3d0;font-weight:600;" id="quickSubtitle">আজকের প্রস্তাবিত সঞ্চয়</div>
+                        <div style="font-size:20px;font-weight:700;color:#34d399;" id="quickTitle">ঘর ১ — ৳১</div>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btnQuickDeposit">আজকের জমা দিন</button>
+                </div>
+
+                <!-- Mini Stat Grid -->
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="label">সম্পন্ন দিন</div>
+                        <div class="value emerald" id="statDoneDays">০</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">বাকি দিন</div>
+                        <div class="value" id="statLeftDays">৩৬৫</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">গড় জমা</div>
+                        <div class="value gold" id="statAvgDeposit">৳০</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">পরবর্তী মাইলস্টোন</div>
+                        <div class="value" id="statNextMilestone">৫০</div>
+                    </div>
+                </div>
+
+                <!-- Visual Range Progress Bars -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>ধাপে ধাপে অগ্রগতি</span>
+                        <span style="font-size:12px;color:var(--muted);font-weight:500;">১ থেকে ৩৬৫ ঘর</span>
+                    </div>
+                    <div class="range-list" id="rangeProgressList"></div>
+                </div>
+
+                <!-- Recent 5 Deposits Preview -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>সাম্প্রতিক জমা</span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btnSeeAllHistory">সব দেখুন</button>
+                    </div>
+                    <div class="item-list" id="recentDepositsList"></div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 2: ঘরসমূহ (1-365 GRID) ================= -->
+            <section id="tab-grid" class="tab-view">
+                <div class="card">
+                    <div class="card-title">
+                        <span>৩৬৫টি সঞ্চয় ঘর</span>
+                        <span style="font-size:12px;color:var(--emerald);font-weight:700;">লক্ষ্য: ৳৬৬,৭৯৫</span>
+                    </div>
+
+                    <div class="grid-controls">
+                        <form class="search-row" id="gridJumpForm">
+                            <input type="number" min="1" max="365" id="gridJumpInput" class="input" placeholder="ঘর নম্বর লিখুন (১–৩৬৫)" />
+                            <button type="submit" class="btn btn-primary" style="white-space:nowrap;">খুঁজুন</button>
+                        </form>
+                        <div class="chip-row" id="gridFilterRow">
+                            <button type="button" class="chip active" data-filter="all">সব (<span id="fcAll">৩৬৫</span>)</button>
+                            <button type="button" class="chip" data-filter="unpaid">বাকি (<span id="fcUnpaid">৩৬৫</span>)</button>
+                            <button type="button" class="chip" data-filter="done">সম্পন্ন (<span id="fcDone">০</span>)</button>
+                            <button type="button" class="chip" data-filter="overdue">বকেয়া (<span id="fcOverdue">০</span>)</button>
+                        </div>
+                    </div>
+
+                    <div class="legend" style="margin-top:12px;">
+                        <span><i style="background:#1e293b;border:1px solid #334155;"></i> বাকি</span>
+                        <span><i style="background:#0f2922;border:2px solid #10b981;"></i> আজকের ঘর</span>
+                        <span><i style="background:#2b2113;border:2px solid #f59e0b;"></i> বকেয়া</span>
+                        <span><i style="background:#059669;"></i> সম্পন্ন ও লকড</span>
+                        <span style="color:var(--gold);font-weight:700;">★ মাইলস্টোন</span>
+                    </div>
+
+                    <div class="savings-grid" id="savingsGrid"></div>
+                    <div id="gridEmptyState" class="empty-state hidden">
+                        <div class="emoji">🔍</div>
+                        <h4>এই ফিল্টারে কোনো ঘর নেই</h4>
+                        <p>অন্য ফিল্টার নির্বাচন করে দেখুন।</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 3: বকেয়া (OVERDUE) ================= -->
+            <section id="tab-overdue" class="tab-view">
+                <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="stat-box">
+                        <div class="label">মোট বকেয়া দিন</div>
+                        <div class="value danger" id="ovDays">০ দিন</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">মোট বকেয়া টাকা</div>
+                        <div class="value danger" id="ovAmount">৳০</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">আজ পর্যন্ত নির্ধারিত</div>
+                        <div class="value emerald" id="ovExpected">ঘর ১</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>বকেয়া সঞ্চয়ের তালিকা</span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btnChangeStartInline">শুরুর তারিখ বদলান</button>
+                    </div>
+                    <p class="help-text" id="overdueExplain" style="margin-bottom:12px;"></p>
+                    <div class="item-list" id="overdueList"></div>
+                    <div id="overdueEmpty" class="empty-state hidden">
+                        <div class="emoji">🎉</div>
+                        <h4>কোনো বকেয়া নেই!</h4>
+                        <p>দারুণ! আপনি নিয়মিত আপনার আমানত ৩৬৫ চ্যালেঞ্জ চালিয়ে যাচ্ছেন।</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 4: ইতিহাস (HISTORY) ================= -->
+            <section id="tab-history" class="tab-view">
+                <div class="card">
+                    <div class="card-title">মাইলস্টোন অর্জনসমূহ</div>
+                    <div class="milestone-strip" id="milestoneStrip"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">জমার সম্পূর্ণ ইতিহাস</div>
+                    <div class="search-row" style="margin-bottom:12px;">
+                        <input type="text" id="historySearch" class="input" placeholder="ঘর নম্বর বা নোট দিয়ে খুঁজুন..." />
+                        <select id="historySort" class="input" style="max-width:160px;">
+                            <option value="newest">নতুনতম আগে</option>
+                            <option value="cell_asc">ঘর নম্বর (১–৩৬৫)</option>
+                            <option value="amount_desc">পরিমাণ বেশি আগে</option>
+                        </select>
+                    </div>
+                    <div class="item-list" id="historyList"></div>
+                    <div id="historyEmpty" class="empty-state hidden">
+                        <div class="emoji">📭</div>
+                        <h4>এখনো কোনো জমা রেকর্ড নেই</h4>
+                        <p>ঘরসমূহ ট্যাব থেকে প্রথম সঞ্চয় জমা দিন।</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 5: সেটিংস (SETTINGS) ================= -->
+            <section id="tab-settings" class="tab-view">
+                <!-- Google Drive Account & Sync -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>☁️ গুগল ড্রাইভ অ্যাকাউন্ট ও সিঙ্ক</span>
+                        <span id="settingsSyncTag" style="font-size:11px;color:var(--muted);">লোকাল মোড</span>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--surface);border:1px solid #334155;margin-bottom:12px;">
+                        <div id="settingsAvatar" class="profile-btn" style="width:46px;height:46px;font-size:18px;">৳</div>
+                        <div style="min-width:0;flex:1;">
+                            <strong id="settingsUserName" style="display:block;font-size:14px;">গেস্ট ব্যবহারকারী (অফলাইন)</strong>
+                            <small id="settingsUserEmail" style="display:block;font-size:12px;color:var(--muted);">গুগল ড্রাইভে লগইন করলে স্বয়ংক্রিয়ভাবে ক্লাউডে সেভ হবে।</small>
+                            <small id="settingsLastSync" style="display:block;font-size:11px;color:var(--emerald);font-weight:600;"></small>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                        <button type="button" id="btnGoogleSignIn" class="btn btn-primary" style="flex:1;">গুগল ড্রাইভ দিয়ে লগইন</button>
+                        <button type="button" id="btnManualSync" class="btn btn-secondary">এখনই সিঙ্ক করুন</button>
+                        <button type="button" id="btnGoogleSignOut" class="btn btn-danger-soft hidden">লগআউট</button>
+                    </div>
+
+                    <div class="field">
+                        <label>স্টোরেজ মোড</label>
+                        <label class="radio-card">
+                            <input type="radio" name="storageMode" value="drive.file" />
+                            <div>
+                                <strong style="font-size:13px;">দৃশ্যমান ফোল্ডার (Amanat-365/amanat_365_data.json)</strong>
+                                <div class="help-text">আপনার গুগল ড্রাইভে নিজেই ফাইলটি দেখতে ও ব্যাকআপ রাখতে পারবেন। (প্রস্তাবিত)</div>
+                            </div>
+                        </label>
+                        <label class="radio-card">
+                            <input type="radio" name="storageMode" value="drive.appdata" />
+                            <div>
+                                <strong style="font-size:13px;">লুকানো অ্যাপ ফোল্ডার (appDataFolder)</strong>
+                                <div class="help-text">ড্রাইভে আলাদা কোনো ফোল্ডার দেখাবে না; শুধু আমানত ৩৬৫ অ্যাপেই নিরাপদে থাকবে।</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:8px;">
+                        <div class="card-title" style="font-size:14px;margin-bottom:8px;">গুগল ড্রাইভ কনফিগারেশন</div>
+                        <div class="field">
+                            <label for="clientIdInput">Google OAuth 2.0 Web Client ID</label>
+                            <input type="text" id="clientIdInput" class="input" placeholder="xxxx.apps.googleusercontent.com" />
+                            <div style="display:flex;gap:8px;margin-top:4px;">
+                                <button type="button" id="btnSaveClientId" class="btn btn-primary btn-sm">সেভ করুন</button>
+                                <button type="button" id="btnClearClientId" class="btn btn-secondary btn-sm">মুছে ফেলুন</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Authorized JavaScript origin (কপি করে Google Cloud Console-এ বসান)</label>
+                            <div class="origin-box">
+                                <code id="originText"></code>
+                                <button type="button" id="btnCopyOrigin" class="btn btn-primary btn-sm">কপি</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Challenge Start Date & Reminder -->
+                <div class="card">
+                    <div class="card-title">📅 শুরুর তারিখ ও স্মার্ট রিমাইন্ডার</div>
+                    <div class="field">
+                        <label for="startDateInput">সঞ্চয় চ্যালেঞ্জ শুরুর তারিখ</label>
+                        <input type="date" id="startDateInput" class="input" />
+                        <span class="help-text">এই তারিখের ওপর ভিত্তি করে বকেয়া দিন ও আজকের ঘর স্বয়ংক্রিয়ভাবে হিসাব হবে।</span>
+                    </div>
+
+                    <div class="field">
+                        <label style="display:flex;align-items:center;justify-content:space-between;">
+                            <span>দৈনিক রিমাইন্ডার চালু রাখুন</span>
+                            <input type="checkbox" id="reminderToggle" style="width:18px;height:18px;accent-color:var(--emerald);" />
+                        </label>
+                    </div>
+                    <div class="field">
+                        <label for="reminderTimeInput">রিমাইন্ডারের সময়</label>
+                        <input type="time" id="reminderTimeInput" class="input" value="21:00" />
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" id="btnSaveReminder" class="btn btn-primary btn-sm">সেটিংস সংরক্ষণ করুন</button>
+                        <button type="button" id="btnTestNotification" class="btn btn-secondary btn-sm">টেস্ট নোটিফিকেশন পাঠান</button>
+                    </div>
+                </div>
+
+                <!-- Backup & Export -->
+                <div class="card">
+                    <div class="card-title">💾 ব্যাকআপ ও এক্সপোর্ট</div>
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <button type="button" id="btnExportJson" class="btn btn-primary btn-full">JSON ব্যাকআপ ডাউনলোড করুন</button>
+                        <label class="btn btn-secondary btn-full" style="cursor:pointer;">
+                            JSON ব্যাকআপ রিস্টোর করুন
+                            <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
+                        </label>
+                        <button type="button" id="btnExportCsv" class="btn btn-secondary btn-full">বাংলা CSV রিপোর্ট (Excel) ডাউনলোড</button>
+                    </div>
+                    <p class="help-text" style="margin-top:8px;">পুরানো ৩৬৬ দিনের ব্যাকআপ ফাইল রিস্টোর করলে দিন ৩৬৬ বাদ দিয়ে ১–৩৬৫ ঘর নিরাপদে যুক্ত হবে।</p>
+                </div>
+
+                <!-- PWA Install -->
+                <div class="card">
+                    <div class="card-title">📱 অ্যাপ হিসেবে ইনস্টল করুন</div>
+                    <button type="button" id="btnInstallPwa" class="btn btn-primary btn-full hidden" style="margin-bottom:10px;">হোম স্ক্রিনে ইনস্টল করুন</button>
+                    <p class="help-text">
+                        <strong>Android (Chrome):</strong> ব্রাউজারের মেনু (⋮) → <em>Add to Home screen / Install app</em>।<br />
+                        <strong>iPhone (Safari):</strong> নিচের Share আইকন → <em>Add to Home Screen</em>।
+                    </p>
+                </div>
+
+                <!-- Danger Zone Reset -->
+                <div class="card" style="border-color:#7f1d1d;background:#2a1a1f;">
+                    <div class="card-title" style="color:#fca5a5;">⚠️ ডেটা রিসেট (সতর্কতা)</div>
+                    <p class="help-text" style="margin-bottom:12px;color:#fecaca;">এটি বর্তমান ডিভাইসের সব সঞ্চয় রেকর্ড মুছে ফেলবে। নিশ্চিত করতে পরের ধাপে "রিসেট" লিখতে হবে।</p>
+                    <button type="button" id="btnOpenReset" class="btn btn-danger-soft btn-full">সব ডেটা রিসেট করুন</button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            আমানত ৩৬৫ • ৩৬৫ দিনের সঞ্চয় লক্ষ্য ৳৬৬,৭৯৫ • আপনার ডেটা আপনার নিজস্ব গুগল ড্রাইভে নিরাপদ।
+        </footer>
+    </div>
+
+    <!-- Fixed 5-Tab Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav" aria-label="মোবাইল মেনু">
+        <button type="button" class="nav-item active" data-tab="home">
+            <span class="icon">🏠</span>
+            <span>হোম</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="grid">
+            <span class="icon">🔢</span>
+            <span>ঘরসমূহ</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="overdue">
+            <span class="icon">⚠️</span>
+            <span>বকেয়া</span>
+            <span id="mobileOverdueBadge" class="nav-badge hidden">০</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="history">
+            <span class="icon">📜</span>
+            <span>ইতিহাস</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="settings">
+            <span class="icon">⚙️</span>
+            <span>সেটিংস</span>
+        </button>
+    </nav>
+
+    <!-- ============ MODAL: DEPOSIT CONFIRMATION (Unfilled Cell) ============ -->
+    <div class="modal-backdrop" id="depositModal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h3 id="depModalTitle">ঘর ১ জমা দিন</h3>
+                <button type="button" class="close-btn" data-close="depositModal">✕</button>
+            </div>
+            <div class="deposit-preview">
+                <div style="font-size:12px;color:#a7f3d0;font-weight:600;">নির্ধারিত সঞ্চয় পরিমাণ</div>
+                <div class="big-taka" id="depModalAmount">৳১</div>
+                <div style="font-size:12px;color:var(--muted);" id="depModalTimePreview"></div>
+            </div>
+            <div class="field">
+                <label for="depNoteInput">নোট (ঐচ্ছিক)</label>
+                <input type="text" id="depNoteInput" class="input" maxlength="80" placeholder="যেমন: বিকাশ, নগদ, হাতখরচ" />
+            </div>
+            <button type="button" class="btn btn-primary btn-full" id="btnConfirmDeposit">৳১ জমা নিশ্চিত করুন</button>
+        </div>
+    </div>
+
+    <!-- ============ MODAL: LOCKED DETAIL (Completed Cell - Read Only) ============ -->
+    <div class="modal-backdrop" id="detailModal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h3 style="color:var(--emerald);">🔒 জমা সম্পন্ন (লকড)</h3>
+                <button type="button" class="close-btn" data-close="detailModal">✕</button>
+            </div>
+            <div style="background:var(--gold-bg);border:1px solid #b45309;color:#fde68a;padding:10px;border-radius:12px;font-size:13px;font-weight:700;text-align:center;margin-bottom:12px;">
+                ডাবল জমা প্রতিরোধ সক্রিয় — এই ঘরে পুনরায় জমা দেওয়া যাবে না
+            </div>
+            <div class="detail-table">
+                <div class="detail-row"><span>ঘর নম্বর</span><strong id="detCell"></strong></div>
+                <div class="detail-row"><span>জমার পরিমাণ</span><strong id="detAmount" style="color:var(--emerald);font-size:16px;"></strong></div>
+                <div class="detail-row"><span>বার</span><strong id="detWeekday"></strong></div>
+                <div class="detail-row"><span>তারিখ</span><strong id="detDate"></strong></div>
+                <div class="detail-row"><span>সময়</span><strong id="detTime"></strong></div>
+                <div class="detail-row"><span>নোট</span><strong id="detNote"></strong></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ MODAL: CONFLICT RESOLUTION ============ -->
+    <div class="modal-backdrop" id="conflictModal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h3>সিঙ্ক কনফ্লিক্ট পাওয়া গেছে</h3>
+            </div>
+            <p class="help-text">এই ডিভাইস ও গুগল ড্রাইভে ভিন্ন ভিন্ন সঞ্চয়ের রেকর্ড পাওয়া গেছে। কোনটি রাখতে চান?</p>
+            <div class="compare-grid">
+                <div class="compare-box">
+                    <strong style="display:block;margin-bottom:4px;">এই ডিভাইস</strong>
+                    <div id="conflictLocalStats"></div>
+                </div>
+                <div class="compare-box drive">
+                    <strong style="display:block;margin-bottom:4px;color:var(--emerald);">গুগল ড্রাইভ</strong>
+                    <div id="conflictDriveStats"></div>
+                </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                <button type="button" class="btn btn-primary btn-full" id="btnConflictMerge">✨ স্মার্ট মার্জ (প্রস্তাবিত)</button>
+                <button type="button" class="btn btn-secondary btn-full" id="btnConflictDrive">ড্রাইভের ডেটা নিন</button>
+                <button type="button" class="btn btn-secondary btn-full" id="btnConflictLocal">ডিভাইসের ডেটা পাঠান</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ MODAL: MISSING CLIENT ID GUIDE ============ -->
+    <div class="modal-backdrop" id="noClientIdModal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h3>Google Client ID সেট করা হয়নি</h3>
+                <button type="button" class="close-btn" data-close="noClientIdModal">✕</button>
+            </div>
+            <p class="help-text" style="margin-bottom:14px;">
+                সরাসরি গুগল ড্রাইভে লগইন ও ক্লাউড সিঙ্ক করতে <strong>সেটিংস → গুগল ড্রাইভ কনফিগারেশন</strong> অংশে আপনার Google OAuth 2.0 Web Client ID পেস্ট করে সেভ করুন।
+                এর আগ পর্যন্ত আপনি সম্পূর্ণ অফলাইনে আমানত ৩৬৫ ব্যবহার করতে পারবেন।
+            </p>
+            <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-primary" style="flex:1;" id="btnGoConfigSettings">সেটিংসে যান</button>
+                <button type="button" class="btn btn-secondary" style="flex:1;" data-close="noClientIdModal">অফলাইনে থাকুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ MODAL: IMPORT JSON PREVIEW ============ -->
+    <div class="modal-backdrop" id="importModal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h3>ব্যাকআপ রিস্টোর নিশ্চিত করুন</h3>
+                <button type="button" class="close-btn" data-close="importModal">✕</button>
+            </div>
+            <p class="help-text" id="importPreviewText" style="margin-bottom:14px;"></p>
+            <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-secondary" style="flex:1;" data-close="importModal">বাতিল</button>
+                <button type="button" class="btn btn-primary" style="flex:1;" id="btnConfirmImport">রিস্টোর করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ MODAL: RESET DOUBLE CONFIRM ============ -->
+    <div class="modal-backdrop" id="resetModal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h3 style="color:var(--danger);">সব ডেটা রিসেট করবেন?</h3>
+                <button type="button" class="close-btn" data-close="resetModal">✕</button>
+            </div>
+            <p class="help-text" style="margin-bottom:10px;">
+                এটি আপনার এই ডিভাইসের সব সঞ্চয় রেকর্ড মুছে ফেলবে। নিশ্চিত করতে নিচের বক্সে <strong>রিসেট</strong> লিখুন।
+            </p>
+            <div class="field">
+                <input type="text" id="resetPhraseInput" class="input" placeholder="রিসেট" />
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:12px;">
+                <input type="checkbox" id="resetSyncDriveCheck" checked style="accent-color:var(--danger);" />
+                <span>গুগল ড্রাইভে লগইন থাকলে এই রিসেটটি ড্রাইভেও সিঙ্ক করুন।</span>
+            </label>
+            <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-secondary" style="flex:1;" data-close="resetModal">বাতিল</button>
+                <button type="button" class="btn btn-danger" style="flex:1;" id="btnConfirmReset">রিসেট নিশ্চিত করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script>
+        /* =====================================================================
+         * আমানত ৩৬৫ — কনফিগারেশন ও ধ্রুবক
+         * ===================================================================== */
+        // সব ইউজারের জন্য সরাসরি Google Sign-In চালু করতে এখানে আপনার OAuth 2.0 Web Client ID বসান:
+        const DEFAULT_GOOGLE_CLIENT_ID = '';
+
+        const TOTAL_DAYS = 365;
+        const TOTAL_TARGET = (TOTAL_DAYS * (TOTAL_DAYS + 1)) / 2; // 66795
+        const MILESTONES = [50, 100, 150, 200, 250, 300, 365];
+        const RANGES = [
+            { start: 1, end: 50, label: '১–৫০' },
+            { start: 51, end: 100, label: '৫১–১০০' },
+            { start: 101, end: 150, label: '১০১–১৫০' },
+            { start: 151, end: 200, label: '১৫১–২০০' },
+            { start: 201, end: 250, label: '২০১–২৫০' },
+            { start: 251, end: 300, label: '২৫১–৩০০' },
+            { start: 301, end: 365, label: '৩০১–৩৬৫' }
+        ];
+
+        const DRIVE_FOLDER_NAME = 'Amanat-365';
+        const DRIVE_FILE_NAME = 'amanat_365_data.json';
+
+        const KEY_STATE = 'amanat365_state_v1';
+        const KEY_CLIENT_ID = 'amanat365_client_id';
+        const KEY_STORAGE_MODE = 'amanat365_storage_mode';
+        const KEY_REMINDER = 'amanat365_reminder';
+        const KEY_PROFILE = 'amanat365_profile';
+
+        /* =====================================================================
+         * বাংলা সংখ্যা, টাকা, তারিখ ও সময় ফরম্যাটার
+         * ===================================================================== */
+        const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        const BN_WEEKDAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+        const BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+
+        function toBn(val) {
+            return String(val).replace(/\d/g, d => BN_DIGITS[d]);
+        }
+
+        function formatTaka(num) {
+            const n = Math.round(Number(num) || 0);
+            return '৳' + toBn(n.toLocaleString('en-IN'));
+        }
+
+        function formatBnDate(ts) {
+            const d = new Date(ts);
+            if (isNaN(d.getTime())) return '';
+            return `${toBn(d.getDate())} ${BN_MONTHS[d.getMonth()]} ${toBn(d.getFullYear())}`;
+        }
+
+        function formatBnWeekday(ts) {
+            const d = new Date(ts);
+            return BN_WEEKDAYS[d.getDay()] || '';
+        }
+
+        function formatBnTime(ts) {
+            const d = new Date(ts);
+            if (isNaN(d.getTime())) return '';
+            let h = d.getHours();
+            const m = String(d.getMinutes()).padStart(2, '0');
+            let period = 'ভোর';
+            if (h >= 6 && h < 12) period = 'সকাল';
+            else if (h >= 12 && h < 15) period = 'দুপুর';
+            else if (h >= 15 && h < 18) period = 'বিকাল';
+            else if (h >= 18 && h < 20) period = 'সন্ধ্যা';
+            else if (h >= 20 || h < 4) period = 'রাত';
+            h = h % 12;
+            if (h === 0) h = 12;
+            return `${period} ${toBn(h)}:${toBn(m)}`;
+        }
+
+        function toISODateLocal(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function daysSinceStart(startDateStr) {
+            const parts = (startDateStr || toISODateLocal(new Date())).split('-').map(Number);
+            const start = new Date(parts[0], parts[1] - 1, parts[2]);
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            return Math.floor((today - start) / 86400000) + 1;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg, type = 'success') {
+            const wrap = document.getElementById('toastWrap');
+            const el = document.createElement('div');
+            el.className = 'toast' + (type === 'gold' ? ' gold' : type === 'error' ? ' error' : type === 'warn' ? ' warn' : '');
+            el.textContent = msg;
+            wrap.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s';
+                setTimeout(() => el.remove(), 260);
+            }, 3400);
+        }
+
+        /* =====================================================================
+         * স্টেট ম্যানেজমেন্ট ও লোকালস্টোরেজ
+         * ===================================================================== */
+        function emptyState() {
+            return {
+                version: 1,
+                appName: 'আমানত ৩৬৫',
+                updatedAt: Date.now(),
+                lastSyncedAt: 0,
+                startDate: toISODateLocal(new Date()),
+                deposits: {} // key: "1".."365" => { day, amount, timestamp, note }
+            };
+        }
+
+        let state = emptyState();
+        let reminderCfg = { enabled: false, time: '21:00' };
+        let storageMode = localStorage.getItem(KEY_STORAGE_MODE) || 'drive.file';
+        let userProfile = null;
+        let accessToken = null;
+        let tokenExpiresAt = 0;
+        let tokenClient = null;
+        let driveFileId = null;
+        let driveFolderId = null;
+        let syncTimer = null;
+
+        let currentTab = 'home';
+        let currentFilter = 'all';
+        let selectedCell = null;
+        let pendingConflictDrive = null;
+        let pendingImport = null;
+        let deferredPwaPrompt = null;
+        let lastReminderDate = null;
+
+        function loadLocal() {
+            try {
+                const raw = localStorage.getItem(KEY_STATE);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    if (p && typeof p === 'object') {
+                        state = Object.assign(emptyState(), p);
+                        state.deposits = sanitizeDeposits(p.deposits).deposits;
+                    }
+                }
+                const rem = localStorage.getItem(KEY_REMINDER);
+                if (rem) reminderCfg = Object.assign({ enabled: false, time: '21:00' }, JSON.parse(rem));
+                const prof = localStorage.getItem(KEY_PROFILE);
+                if (prof) userProfile = JSON.parse(prof);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function sanitizeDeposits(rawMap) {
+            const clean = {};
+            let excluded366 = false;
+            if (rawMap && typeof rawMap === 'object') {
+                Object.keys(rawMap).forEach(k => {
+                    const num = Number(k);
+                    if (num === 366) { excluded366 = true; return; }
+                    if (Number.isInteger(num) && num >= 1 && num <= TOTAL_DAYS) {
+                        const rec = rawMap[k] || {};
+                        clean[String(num)] = {
+                            day: num,
+                            amount: num,
+                            timestamp: rec.timestamp || new Date().toISOString(),
+                            note: String(rec.note || '').slice(0, 80)
+                        };
+                    }
+                });
+            }
+            return { deposits: clean, excluded366 };
+        }
+
+        function saveLocal(triggerSync = false) {
+            state.updatedAt = Date.now();
+            try {
+                localStorage.setItem(KEY_STATE, JSON.stringify(state));
+                localStorage.setItem(KEY_REMINDER, JSON.stringify(reminderCfg));
+            } catch (e) {
+                showToast('ডিভাইসে ডেটা সেভ করতে সমস্যা হয়েছে!', 'error');
+            }
+            if (triggerSync && isTokenValid()) {
+                clearTimeout(syncTimer);
+                syncTimer = setTimeout(() => uploadToDrive(false), 1200);
+            }
+        }
+
+        function getClientId() {
+            return (localStorage.getItem(KEY_CLIENT_ID) || DEFAULT_GOOGLE_CLIENT_ID || '').trim();
+        }
+
+        function isTokenValid() {
+            return Boolean(accessToken && Date.now() < tokenExpiresAt - 15000);
+        }
+
+        /* =====================================================================
+         * সিঙ্ক স্ট্যাটাস UI
+         * ===================================================================== */
+        function setSyncStatus(status, label) {
+            const pill = document.getElementById('syncPill');
+            const text = document.getElementById('syncPillText');
+            const tag = document.getElementById('settingsSyncTag');
+            pill.className = 'sync-pill ' + (status || '');
+            text.textContent = label;
+            tag.textContent = label;
+        }
+
+        /* =====================================================================
+         * Google Identity Services + Google Drive REST API v3
+         * ===================================================================== */
+        function startGoogleAuth() {
+            const cid = getClientId();
+            if (!cid) {
+                document.getElementById('noClientIdModal').classList.add('hidden');
+                openModal('noClientIdModal');
+                return;
+            }
+            if (!window.google || !google.accounts || !google.accounts.oauth2) {
+                showToast('গুগল লগইন স্ক্রিপ্ট লোড হয়নি। ইন্টারনেট সংযোগ চেক করুন অথবা অফলাইনে ব্যবহার করুন।', 'warn');
+                return;
+            }
+            const driveScope = storageMode === 'drive.appdata'
+                ? 'https://www.googleapis.com/auth/drive.appdata'
+                : 'https://www.googleapis.com/auth/drive.file';
+            try {
+                tokenClient = google.accounts.oauth2.initTokenClient({
+                    client_id: cid,
+                    scope: `${driveScope} openid email profile`,
+                    callback: async (resp) => {
+                        if (resp.error) {
+                            showToast('গুগল লগইন বাতিল বা ব্যর্থ হয়েছে।', 'error');
+                            return;
+                        }
+                        accessToken = resp.access_token;
+                        tokenExpiresAt = Date.now() + (Number(resp.expires_in) || 3500) * 1000;
+                        await handleSignedIn();
+                    }
+                });
+                tokenClient.requestAccessToken({ prompt: userProfile ? '' : 'select_account' });
+            } catch (err) {
+                console.error(err);
+                showToast('গুগল ড্রাইভে লগইন শুরু করা যায়নি।', 'error');
+            }
+        }
+
+        async function driveFetch(url, opts = {}) {
+            const headers = Object.assign({}, opts.headers || {}, {
+                Authorization: 'Bearer ' + accessToken
+            });
+            const res = await fetch(url, Object.assign({}, opts, { headers }));
+            if (res.status === 401) {
+                accessToken = null;
+                tokenExpiresAt = 0;
+                setSyncStatus('error', 'সেশন শেষ');
+                showToast('গুগল সেশনের মেয়াদ শেষ। আবার লগইন করুন।', 'warn');
+                throw new Error('TOKEN_EXPIRED');
+            }
+            return res;
+        }
+
+        async function handleSignedIn() {
+            setSyncStatus('syncing', 'সিঙ্ক হচ্ছে...');
+            try {
+                // Fetch profile with fallback to Drive about?fields=user
+                const pRes = await driveFetch('https://www.googleapis.com/oauth2/v3/userinfo');
+                if (pRes.ok) {
+                    const p = await pRes.json();
+                    userProfile = { name: p.name || p.email, email: p.email || '', picture: p.picture || '' };
+                } else {
+                    const aRes = await driveFetch('https://www.googleapis.com/drive/v3/about?fields=user');
+                    if (aRes.ok) {
+                        const a = await aRes.json();
+                        userProfile = { name: a.user?.displayName || 'ব্যবহারকারী', email: a.user?.emailAddress || '', picture: a.user?.photoLink || '' };
+                    }
+                }
+                if (userProfile) localStorage.setItem(KEY_PROFILE, JSON.stringify(userProfile));
+                renderProfile();
+                await syncOnLogin();
+            } catch (e) {
+                if (e.message !== 'TOKEN_EXPIRED') {
+                    console.error(e);
+                    setSyncStatus('error', 'ত্রুটি');
+                    showToast('গুগল ড্রাইভের সাথে সংযোগ করতে সমস্যা হয়েছে।', 'error');
+                }
+            }
+        }
+
+        async function ensureFolder() {
+            if (storageMode === 'drive.appdata') return null;
+            if (driveFolderId) return driveFolderId;
+            const q = encodeURIComponent(`name='${DRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+            const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
+            const data = await res.json();
+            if (data.files?.length) {
+                driveFolderId = data.files[0].id;
+                return driveFolderId;
+            }
+            const cRes = await driveFetch('https://www.googleapis.com/drive/v3/files', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: DRIVE_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' })
+            });
+            const created = await cRes.json();
+            driveFolderId = created.id;
+            return driveFolderId;
+        }
+
+        async function findDataFile() {
+            if (storageMode === 'drive.appdata') {
+                const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+                const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name)`);
+                const data = await res.json();
+                return data.files?.[0]?.id || null;
+            }
+            const fid = await ensureFolder();
+            const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and '${fid}' in parents and trashed=false`);
+            const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
+            const data = await res.json();
+            return data.files?.[0]?.id || null;
+        }
+
+        async function uploadToDrive(showSuccessToast = true) {
+            if (!isTokenValid()) {
+                setSyncStatus('', 'অফলাইন/লোকাল');
+                return false;
+            }
+            setSyncStatus('syncing', 'সিঙ্ক হচ্ছে...');
+            try {
+                if (!driveFileId) driveFileId = await findDataFile();
+                const payload = JSON.stringify({
+                    version: 1,
+                    appName: 'আমানত ৩৬৫',
+                    updatedAt: state.updatedAt,
+                    startDate: state.startDate,
+                    deposits: state.deposits,
+                    reminder: reminderCfg
+                }, null, 2);
+
+                if (driveFileId) {
+                    const res = await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: payload
+                    });
+                    if (!res.ok) throw new Error('PATCH_FAIL');
+                } else {
+                    const meta = { name: DRIVE_FILE_NAME, mimeType: 'application/json' };
+                    if (storageMode === 'drive.appdata') meta.parents = ['appDataFolder'];
+                    else meta.parents = [await ensureFolder()];
+                    const boundary = '---Amanat365Boundary';
+                    const body =
+                        `\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}` +
+                        `\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}` +
+                        `\r\n--${boundary}--`;
+                    const res = await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+                        method: 'POST',
+                        headers: { 'Content-Type': `multipart/related; boundary="${boundary}"` },
+                        body
+                    });
+                    if (!res.ok) throw new Error('CREATE_FAIL');
+                    const created = await res.json();
+                    driveFileId = created.id;
+                }
+                state.lastSyncedAt = Date.now();
+                saveLocal(false);
+                renderProfile();
+                setSyncStatus('synced', 'ড্রাইভে সেভড');
+                if (showSuccessToast) showToast('গুগল ড্রাইভে সিঙ্ক সম্পন্ন হয়েছে ✓');
+                return true;
+            } catch (e) {
+                if (e.message !== 'TOKEN_EXPIRED') {
+                    console.error(e);
+                    setSyncStatus('error', 'ত্রুটি');
+                }
+                return false;
+            }
+        }
+
+        function sumDeposits(map) {
+            const keys = Object.keys(map || {});
+            let total = 0;
+            keys.forEach(k => total += Number(map[k]?.amount || k));
+            return { count: keys.length, total };
+        }
+
+        async function syncOnLogin() {
+            driveFileId = await findDataFile();
+            if (!driveFileId) {
+                await uploadToDrive(false);
+                showToast('গুগল ড্রাইভে আমানত ৩৬৫ ফাইল তৈরি হয়েছে ✓');
+                return;
+            }
+            const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`);
+            if (!res.ok) throw new Error('DOWNLOAD_FAIL');
+            const driveJson = await res.json();
+            const cleaned = sanitizeDeposits(driveJson.deposits);
+            const localSum = sumDeposits(state.deposits);
+            const driveSum = sumDeposits(cleaned.deposits);
+
+            if (cleaned.excluded366) {
+                showToast('পুরানো ডেটার দিন ৩৬৬ বাদ দিয়ে ১–৩৬৫ ঘর নেওয়া হয়েছে।', 'warn');
+            }
+
+            if (localSum.count === 0) {
+                state.deposits = cleaned.deposits;
+                if (driveJson.startDate) state.startDate = driveJson.startDate;
+                if (driveJson.reminder) reminderCfg = Object.assign(reminderCfg, driveJson.reminder);
+                state.lastSyncedAt = Date.now();
+                saveLocal(false);
+                renderAll();
+                setSyncStatus('synced', 'ড্রাইভে সেভড');
+                showToast('গুগল ড্রাইভ থেকে আপনার ডেটা লোড হয়েছে ✓');
+            } else if (driveSum.count === 0) {
+                await uploadToDrive(true);
+            } else if (JSON.stringify(state.deposits) === JSON.stringify(cleaned.deposits)) {
+                state.lastSyncedAt = Date.now();
+                saveLocal(false);
+                renderProfile();
+                setSyncStatus('synced', 'ড্রাইভে সেভড');
+                showToast('সব ডেটা ড্রাইভের সাথে সিঙ্কড আছে ✓');
+            } else {
+                pendingConflictDrive = {
+                    deposits: cleaned.deposits,
+                    startDate: driveJson.startDate || state.startDate,
+                    reminder: driveJson.reminder
+                };
+                document.getElementById('conflictLocalStats').textContent = `সম্পন্ন: ${toBn(localSum.count)}টি • মোট: ${formatTaka(localSum.total)}`;
+                document.getElementById('conflictDriveStats').textContent = `সম্পন্ন: ${toBn(driveSum.count)}টি • মোট: ${formatTaka(driveSum.total)}`;
+                setSyncStatus('conflict', 'কনফ্লিক্ট');
+                openModal('conflictModal');
+            }
+        }
+
+        /* =====================================================================
+         * হিসাব ও রেন্ডারিং
+         * ===================================================================== */
+        function computeStats() {
+            const keys = Object.keys(state.deposits);
+            let totalSaved = 0;
+            keys.forEach(k => totalSaved += Number(state.deposits[k]?.amount || k));
+            const doneCount = keys.length;
+            const leftDays = TOTAL_DAYS - doneCount;
+            const remaining = Math.max(TOTAL_TARGET - totalSaved, 0);
+            const pct = Math.min((totalSaved / TOTAL_TARGET) * 100, 100);
+            const avg = doneCount > 0 ? Math.round(totalSaved / doneCount) : 0;
+
+            const rawExpected = daysSinceStart(state.startDate);
+            const expectedDays = Math.min(Math.max(rawExpected, 0), TOTAL_DAYS);
+            const overdueCells = [];
+            let overdueTotal = 0;
+            for (let i = 1; i <= expectedDays; i++) {
+                if (!state.deposits[String(i)]) {
+                    overdueCells.push(i);
+                    overdueTotal += i;
+                }
+            }
+
+            const todayCell = Math.min(Math.max(rawExpected, 1), TOTAL_DAYS);
+            let nextSuggested = todayCell;
+            if (state.deposits[String(todayCell)]) {
+                for (let i = 1; i <= TOTAL_DAYS; i++) {
+                    if (!state.deposits[String(i)]) { nextSuggested = i; break; }
+                }
+            }
+
+            const nextMilestone = MILESTONES.find(m => doneCount < m) || 365;
+            return { totalSaved, doneCount, leftDays, remaining, pct, avg, expectedDays, overdueCells, overdueTotal, todayCell, nextSuggested, nextMilestone };
+        }
+
+        function renderProfile() {
+            const hBtn = document.getElementById('headerProfileBtn');
+            const sAv = document.getElementById('settingsAvatar');
+            const nameEl = document.getElementById('settingsUserName');
+            const emailEl = document.getElementById('settingsUserEmail');
+            const lastEl = document.getElementById('settingsLastSync');
+            const outBtn = document.getElementById('btnGoogleSignOut');
+
+            if (userProfile) {
+                const nm = userProfile.name || 'ব্যবহারকারী';
+                nameEl.textContent = nm;
+                emailEl.textContent = userProfile.email || '';
+                outBtn.classList.remove('hidden');
+                const imgHtml = userProfile.picture
+                    ? `<img src="${escapeHtml(userProfile.picture)}" alt="" onerror="this.remove()" />`
+                    : escapeHtml(nm.charAt(0).toUpperCase());
+                hBtn.innerHTML = imgHtml;
+                sAv.innerHTML = imgHtml;
+            } else {
+                hBtn.textContent = '৳';
+                sAv.textContent = '৳';
+                nameEl.textContent = 'গেস্ট ব্যবহারকারী (অফলাইন)';
+                emailEl.textContent = 'গুগল ড্রাইভে লগইন করলে স্বয়ংক্রিয়ভাবে ক্লাউডে সেভ হবে।';
+                outBtn.classList.add('hidden');
+            }
+            lastEl.textContent = state.lastSyncedAt
+                ? `শেষ সিঙ্ক: ${formatBnDate(state.lastSyncedAt)}, ${formatBnTime(state.lastSyncedAt)}`
+                : '';
+        }
+
+        function renderAll() {
+            const st = computeStats();
+            renderHome(st);
+            renderGrid(st);
+            renderOverdue(st);
+            renderHistory(st);
+            renderSettings();
+            renderProfile();
+        }
+
+        function renderHome(st) {
+            document.getElementById('heroTotalSaved').textContent = formatTaka(st.totalSaved);
+            document.getElementById('heroCompleted').textContent = `${toBn(st.doneCount)} / ৩৬৫`;
+            document.getElementById('heroRemaining').textContent = formatTaka(st.remaining);
+            document.getElementById('heroPct').textContent = toBn(st.pct.toFixed(1)) + '%';
+
+            const circ = 263.89;
+            document.getElementById('heroRingCircle').style.strokeDashoffset = String(circ - (st.pct / 100) * circ);
+
+            document.getElementById('statDoneDays').textContent = toBn(st.doneCount);
+            document.getElementById('statLeftDays').textContent = toBn(st.leftDays);
+            document.getElementById('statAvgDeposit').textContent = formatTaka(st.avg);
+            document.getElementById('statNextMilestone').textContent = `${toBn(st.nextMilestone)} দিন`;
+
+            // Quick Action Card
+            const allDone = st.doneCount >= TOTAL_DAYS;
+            if (allDone) {
+                document.getElementById('quickSubtitle').textContent = 'অভিনন্দন!';
+                document.getElementById('quickTitle').textContent = '৩৬৫ দিনের লক্ষ্য সম্পন্ন 🏆';
+                document.getElementById('btnQuickDeposit').textContent = 'ইতিহাস দেখুন';
+            } else {
+                document.getElementById('quickSubtitle').textContent = st.nextSuggested === st.todayCell ? 'আজকের প্রস্তাবিত সঞ্চয়' : 'পরবর্তী বাকি ঘর';
+                document.getElementById('quickTitle').textContent = `ঘর ${toBn(st.nextSuggested)} — ${formatTaka(st.nextSuggested)}`;
+                document.getElementById('btnQuickDeposit').textContent = 'আজকের জমা দিন';
+            }
+
+            // Overdue banners & nav badges
+            const hasOv = st.overdueCells.length > 0;
+            document.getElementById('homeOverdueBanner').classList.toggle('hidden', !hasOv);
+            document.getElementById('mobileOverdueBadge').classList.toggle('hidden', !hasOv);
+            const dBadge = document.getElementById('desktopOverdueBadge');
+            dBadge.classList.toggle('hidden', !hasOv);
+            if (hasOv) {
+                document.getElementById('homeOverdueTitle').textContent = `${toBn(st.overdueCells.length)} দিনের ${formatTaka(st.overdueTotal)} সঞ্চয় বকেয়া আছে`;
+                document.getElementById('mobileOverdueBadge').textContent = toBn(st.overdueCells.length);
+                dBadge.textContent = `(${toBn(st.overdueCells.length)})`;
+            }
+
+            // Range Progress Bars
+            const rWrap = document.getElementById('rangeProgressList');
+            rWrap.innerHTML = '';
+            RANGES.forEach(r => {
+                let done = 0;
+                const total = r.end - r.start + 1;
+                for (let i = r.start; i <= r.end; i++) if (state.deposits[String(i)]) done++;
+                const p = (done / total) * 100;
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <div class="range-item-top">
+                        <span>ঘর ${r.label}</span>
+                        <span style="color:var(--emerald);">${toBn(done)} / ${toBn(total)}</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div>
+                `;
+                rWrap.appendChild(div);
+            });
+
+            // Recent 5 deposits
+            const recWrap = document.getElementById('recentDepositsList');
+            recWrap.innerHTML = '';
+            const recItems = Object.values(state.deposits)
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+                .slice(0, 5);
+            if (recItems.length === 0) {
+                recWrap.innerHTML = '<div style="font-size:13px;color:var(--muted);text-align:center;padding:12px;">এখনো কোনো জমা হয়নি। উপরের বাটন দিয়ে শুরু করুন!</div>';
+            } else {
+                recItems.forEach(it => recWrap.appendChild(createDepositRow(it)));
+            }
+        }
+
+        function createDepositRow(it) {
+            const row = document.createElement('div');
+            row.className = 'list-row';
+            row.style.cursor = 'pointer';
+            const notePart = it.note ? ` • ${escapeHtml(it.note)}` : '';
+            row.innerHTML = `
+                <div class="row-left">
+                    <div class="day-badge">${toBn(it.day)}</div>
+                    <div class="row-info">
+                        <strong>ঘর ${toBn(it.day)}${notePart}</strong>
+                        <small>${formatBnWeekday(it.timestamp)}, ${formatBnDate(it.timestamp)} • ${formatBnTime(it.timestamp)}</small>
+                    </div>
+                </div>
+                <div class="row-amount">${formatTaka(it.amount)}</div>
+            `;
+            row.addEventListener('click', () => onCellTap(it.day));
+            return row;
+        }
+
+        function renderGrid(st) {
+            document.getElementById('fcAll').textContent = toBn(TOTAL_DAYS);
+            document.getElementById('fcDone').textContent = toBn(st.doneCount);
+            document.getElementById('fcUnpaid').textContent = toBn(st.leftDays);
+            document.getElementById('fcOverdue').textContent = toBn(st.overdueCells.length);
+
+            const grid = document.getElementById('savingsGrid');
+            grid.innerHTML = '';
+            const frag = document.createDocumentFragment();
+            let shown = 0;
+
+            for (let i = 1; i <= TOTAL_DAYS; i++) {
+                const isDone = Boolean(state.deposits[String(i)]);
+                const isOverdue = !isDone && i <= st.expectedDays;
+                const isToday = i === st.todayCell;
+                const isMilestone = MILESTONES.includes(i);
+
+                if (currentFilter === 'unpaid' && isDone) continue;
+                if (currentFilter === 'done' && !isDone) continue;
+                if (currentFilter === 'overdue' && !isOverdue) continue;
+
+                shown++;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `cell-${i}`;
+                btn.className = 'cell-btn'
+                    + (isDone ? ' done' : '')
+                    + (isOverdue && !isToday ? ' overdue' : '')
+                    + (isToday && !isDone ? ' today' : '')
+                    + (isMilestone ? ' milestone' : '');
+                btn.innerHTML = `<span class="num">${toBn(i)}</span><span class="amt">${isDone ? '✓ 🔒' : formatTaka(i)}</span>`;
+                btn.addEventListener('click', () => onCellTap(i));
+                frag.appendChild(btn);
+            }
+            grid.appendChild(frag);
+            document.getElementById('gridEmptyState').classList.toggle('hidden', shown > 0);
+        }
+
+        function renderOverdue(st) {
+            document.getElementById('ovDays').textContent = `${toBn(st.overdueCells.length)} দিন`;
+            document.getElementById('ovAmount').textContent = formatTaka(st.overdueTotal);
+            document.getElementById('ovExpected').textContent = st.expectedDays > 0 ? `ঘর ${toBn(st.expectedDays)}` : 'শুরু হয়নি';
+
+            document.getElementById('overdueExplain').textContent =
+                `শুরুর তারিখ (${formatBnDate(state.startDate + 'T00:00:00')}) থেকে আজ পর্যন্ত ১–${toBn(st.expectedDays)} ঘর নির্ধারিত। এর মধ্যে যে ঘরগুলো বাকি আছে সেগুলো নিচে দেখানো হলো।`;
+
+            const list = document.getElementById('overdueList');
+            list.innerHTML = '';
+            document.getElementById('overdueEmpty').classList.toggle('hidden', st.overdueCells.length > 0);
+
+            const [sy, sm, sd] = state.startDate.split('-').map(Number);
+            const base = new Date(sy, sm - 1, sd);
+
+            st.overdueCells.forEach(day => {
+                const d = new Date(base);
+                d.setDate(base.getDate() + (day - 1));
+                const row = document.createElement('div');
+                row.className = 'list-row overdue-row';
+                row.innerHTML = `
+                    <div class="row-left">
+                        <div class="day-badge red">${toBn(day)}</div>
+                        <div class="row-info">
+                            <strong>ঘর ${toBn(day)} — ${formatTaka(day)}</strong>
+                            <small>${formatBnWeekday(d)}, ${formatBnDate(d)}</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm">জমা দিন</button>
+                `;
+                row.querySelector('button').addEventListener('click', () => onCellTap(day));
+                list.appendChild(row);
+            });
+        }
+
+        function renderHistory(st) {
+            const strip = document.getElementById('milestoneStrip');
+            strip.innerHTML = '';
+            MILESTONES.forEach(m => {
+                const ok = st.doneCount >= m;
+                const el = document.createElement('div');
+                el.className = 'milestone-pill' + (ok ? ' achieved' : '');
+                el.innerHTML = `<div style="font-size:18px;">${ok ? '🏆' : '🔒'}</div><div>${toBn(m)} ঘর</div>`;
+                strip.appendChild(el);
+            });
+
+            const q = document.getElementById('historySearch').value.trim().toLowerCase();
+            const sort = document.getElementById('historySort').value;
+            let items = Object.values(state.deposits);
+            if (q) {
+                items = items.filter(it =>
+                    String(it.day).includes(q) || toBn(it.day).includes(q) || (it.note && it.note.toLowerCase().includes(q))
+                );
+            }
+            if (sort === 'newest') items.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            else if (sort === 'cell_asc') items.sort((a, b) => a.day - b.day);
+            else if (sort === 'amount_desc') items.sort((a, b) => b.amount - a.amount);
+
+            const list = document.getElementById('historyList');
+            list.innerHTML = '';
+            document.getElementById('historyEmpty').classList.toggle('hidden', items.length > 0);
+            items.forEach(it => list.appendChild(createDepositRow(it)));
+        }
+
+        function renderSettings() {
+            document.getElementById('clientIdInput').value = localStorage.getItem(KEY_CLIENT_ID) || '';
+            document.getElementById('originText').textContent = window.location.origin;
+            document.getElementById('startDateInput').value = state.startDate;
+            document.getElementById('reminderToggle').checked = reminderCfg.enabled;
+            document.getElementById('reminderTimeInput').value = reminderCfg.time || '21:00';
+            document.querySelectorAll('input[name="storageMode"]').forEach(r => {
+                r.checked = r.value === storageMode;
+            });
+        }
+
+        /* =====================================================================
+         * ডাবল জমা প্রতিরোধ ও মডাল কন্ট্রোল
+         * ===================================================================== */
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        document.querySelectorAll('[data-close]').forEach(btn => {
+            btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(bg => {
+            bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+        });
+
+        function onCellTap(day) {
+            selectedCell = day;
+            const rec = state.deposits[String(day)];
+            if (rec) {
+                // Read-only locked detail modal
+                document.getElementById('detCell').textContent = `ঘর ${toBn(rec.day)}`;
+                document.getElementById('detAmount').textContent = formatTaka(rec.amount);
+                document.getElementById('detWeekday').textContent = formatBnWeekday(rec.timestamp);
+                document.getElementById('detDate').textContent = formatBnDate(rec.timestamp);
+                document.getElementById('detTime').textContent = formatBnTime(rec.timestamp);
+                document.getElementById('detNote').textContent = rec.note || 'কোনো নোট নেই';
+                openModal('detailModal');
+            } else {
+                const now = new Date();
+                document.getElementById('depModalTitle').textContent = `ঘর ${toBn(day)} জমা দিন`;
+                document.getElementById('depModalAmount').textContent = formatTaka(day);
+                document.getElementById('depModalTimePreview').textContent = `${formatBnWeekday(now)}, ${formatBnDate(now)} • ${formatBnTime(now)}`;
+                document.getElementById('depNoteInput').value = '';
+                document.getElementById('btnConfirmDeposit').textContent = `${formatTaka(day)} জমা নিশ্চিত করুন`;
+                openModal('depositModal');
+            }
+        }
+
+        document.getElementById('btnConfirmDeposit').addEventListener('click', () => {
+            if (!selectedCell) return;
+            const key = String(selectedCell);
+            if (state.deposits[key]) {
+                showToast('এই ঘরে আগেই জমা দেওয়া হয়েছে!', 'error');
+                closeModal('depositModal');
+                return;
+            }
+            const note = document.getElementById('depNoteInput').value.trim();
+            state.deposits[key] = {
+                day: selectedCell,
+                amount: selectedCell,
+                timestamp: new Date().toISOString(),
+                note
+            };
+            closeModal('depositModal');
+            saveLocal(true);
+            renderAll();
+
+            const doneCount = Object.keys(state.deposits).length;
+            if (doneCount === TOTAL_DAYS) {
+                showToast('🏆 অবিশ্বাস্য! আপনি ৩৬৫ দিনের আমানত ৩৬৫ চ্যালেঞ্জ (৳৬৬,৭৯৫) সম্পন্ন করেছেন!', 'gold');
+            } else if (MILESTONES.includes(doneCount)) {
+                showToast(`🎉 অভিনন্দন! আপনি ${toBn(doneCount)} ঘরের মাইলস্টোন অর্জন করেছেন!`, 'gold');
+            } else {
+                showToast(`ঘর ${toBn(selectedCell)} (${formatTaka(selectedCell)}) জমা সম্পন্ন হয়েছে ✓`);
+            }
+        });
+
+        /* =====================================================================
+         * ট্যাব ন্যাভিগেশন ও ইভেন্ট লিসেনার
+         * ===================================================================== */
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-view').forEach(s => s.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+        document.getElementById('btnGoOverdue').addEventListener('click', () => switchTab('overdue'));
+        document.getElementById('btnSeeAllHistory').addEventListener('click', () => switchTab('history'));
+        document.getElementById('btnChangeStartInline').addEventListener('click', () => switchTab('settings'));
+        document.getElementById('btnGoConfigSettings').addEventListener('click', () => { closeModal('noClientIdModal'); switchTab('settings'); });
+
+        document.getElementById('btnQuickDeposit').addEventListener('click', () => {
+            const st = computeStats();
+            if (st.doneCount >= TOTAL_DAYS) switchTab('history');
+            else onCellTap(st.nextSuggested);
+        });
+        document.getElementById('btnReminderDeposit').addEventListener('click', () => onCellTap(computeStats().todayCell));
+
+        // Grid Filters & Jump
+        document.querySelectorAll('#gridFilterRow .chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                currentFilter = chip.dataset.filter;
+                document.querySelectorAll('#gridFilterRow .chip').forEach(c => c.classList.toggle('active', c === chip));
+                renderGrid(computeStats());
+            });
+        });
+
+        document.getElementById('gridJumpForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const val = parseInt(document.getElementById('gridJumpInput').value, 10);
+            if (!val || val < 1 || val > TOTAL_DAYS) {
+                showToast('১ থেকে ৩৬৫ এর মধ্যে একটি সঠিক নম্বর দিন।', 'warn');
+                return;
+            }
+            if (currentFilter !== 'all') {
+                currentFilter = 'all';
+                document.querySelectorAll('#gridFilterRow .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === 'all'));
+                renderGrid(computeStats());
+            }
+            const el = document.getElementById(`cell-${val}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.add('highlight');
+                setTimeout(() => el.classList.remove('highlight'), 1400);
+            }
+            onCellTap(val);
+        });
+
+        document.getElementById('historySearch').addEventListener('input', () => renderHistory(computeStats()));
+        document.getElementById('historySort').addEventListener('change', () => renderHistory(computeStats()));
+
+        // Header & Auth Buttons
+        document.getElementById('syncPill').addEventListener('click', () => isTokenValid() ? uploadToDrive(true) : startGoogleAuth());
+        document.getElementById('headerProfileBtn').addEventListener('click', () => switchTab('settings'));
+        document.getElementById('btnGoogleSignIn').addEventListener('click', startGoogleAuth);
+        document.getElementById('btnManualSync').addEventListener('click', () => isTokenValid() ? uploadToDrive(true) : startGoogleAuth());
+        document.getElementById('btnGoogleSignOut').addEventListener('click', () => {
+            if (accessToken && window.google?.accounts?.oauth2) {
+                try { google.accounts.oauth2.revoke(accessToken, () => {}); } catch (e) {}
+            }
+            accessToken = null;
+            tokenExpiresAt = 0;
+            userProfile = null;
+            driveFileId = null;
+            driveFolderId = null;
+            localStorage.removeItem(KEY_PROFILE);
+            setSyncStatus('', 'অফলাইন/লোকাল');
+            renderProfile();
+            showToast('লগআউট সম্পন্ন হয়েছে। গুগল ড্রাইভের ডেটা নিরাপদ আছে।');
+        });
+
+        // Conflict Modal Actions
+        document.getElementById('btnConflictMerge').addEventListener('click', async () => {
+            if (pendingConflictDrive) {
+                const merged = {};
+                const keys = new Set([...Object.keys(state.deposits), ...Object.keys(pendingConflictDrive.deposits)]);
+                keys.forEach(k => {
+                    const a = state.deposits[k];
+                    const b = pendingConflictDrive.deposits[k];
+                    if (a && b) merged[k] = new Date(a.timestamp) <= new Date(b.timestamp) ? a : b;
+                    else merged[k] = a || b;
+                });
+                state.deposits = merged;
+                saveLocal(false);
+                renderAll();
+                closeModal('conflictModal');
+                await uploadToDrive(true);
+            }
+            pendingConflictDrive = null;
+        });
+
+        document.getElementById('btnConflictDrive').addEventListener('click', () => {
+            if (pendingConflictDrive) {
+                state.deposits = pendingConflictDrive.deposits;
+                state.startDate = pendingConflictDrive.startDate;
+                if (pendingConflictDrive.reminder) reminderCfg = Object.assign(reminderCfg, pendingConflictDrive.reminder);
+                saveLocal(false);
+                renderAll();
+                setSyncStatus('synced', 'ড্রাইভে সেভড');
+                showToast('গুগল ড্রাইভের ডেটা গ্রহণ করা হয়েছে ✓');
+            }
+            pendingConflictDrive = null;
+            closeModal('conflictModal');
+        });
+
+        document.getElementById('btnConflictLocal').addEventListener('click', async () => {
+            pendingConflictDrive = null;
+            closeModal('conflictModal');
+            await uploadToDrive(true);
+        });
+
+        // Settings Controls
+        document.querySelectorAll('input[name="storageMode"]').forEach(r => {
+            r.addEventListener('change', e => {
+                storageMode = e.target.value;
+                localStorage.setItem(KEY_STORAGE_MODE, storageMode);
+                driveFileId = null;
+                driveFolderId = null;
+                showToast('স্টোরেজ মোড পরিবর্তন হয়েছে। প্রয়োজনে আবার লগইন করুন।');
+            });
+        });
+
+        document.getElementById('btnSaveClientId').addEventListener('click', () => {
+            const val = document.getElementById('clientIdInput').value.trim();
+            if (!val) { showToast('অনুগ্রহ করে একটি সঠিক Client ID লিখুন।', 'warn'); return; }
+            localStorage.setItem(KEY_CLIENT_ID, val);
+            showToast('Google Client ID সংরক্ষণ করা হয়েছে ✓');
+        });
+
+        document.getElementById('btnClearClientId').addEventListener('click', () => {
+            localStorage.removeItem(KEY_CLIENT_ID);
+            document.getElementById('clientIdInput').value = '';
+            showToast('সংরক্ষিত Client ID মুছে ফেলা হয়েছে।');
+        });
+
+        document.getElementById('btnCopyOrigin').addEventListener('click', () => {
+            const ta = document.createElement('textarea');
+            ta.value = window.location.origin;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('ওয়েব ঠিকানা কপি হয়েছে ✓');
+        });
+
+        document.getElementById('startDateInput').addEventListener('change', e => {
+            if (e.target.value) {
+                state.startDate = e.target.value;
+                saveLocal(true);
+                renderAll();
+                showToast('শুরুর তারিখ আপডেট হয়েছে ✓');
+            }
+        });
+
+        document.getElementById('btnSaveReminder').addEventListener('click', async () => {
+            reminderCfg.enabled = document.getElementById('reminderToggle').checked;
+            reminderCfg.time = document.getElementById('reminderTimeInput').value || '21:00';
+            if (reminderCfg.enabled && 'Notification' in window) {
+                try { await Notification.requestPermission(); } catch (e) {}
+            }
+            saveLocal(true);
+            showToast('রিমাইন্ডার সেটিংস সংরক্ষণ হয়েছে ✓');
+            checkReminder();
+        });
+
+        document.getElementById('btnTestNotification').addEventListener('click', async () => {
+            const msg = 'এটি আমানত ৩৬৫ এর একটি টেস্ট রিমাইন্ডার। আজকের সঞ্চয় জমা দিন!';
+            showToast('🔔 ' + msg, 'gold');
+            if ('Notification' in window) {
+                try {
+                    const p = await Notification.requestPermission();
+                    if (p === 'granted') new Notification('আমানত ৩৬৫', { body: msg });
+                } catch (e) {}
+            }
+        });
+
+        function checkReminder() {
+            const st = computeStats();
+            const show = reminderCfg.enabled && !state.deposits[String(st.todayCell)];
+            document.getElementById('homeReminderBanner').classList.toggle('hidden', !show);
+            if (!show) return;
+
+            const now = new Date();
+            const [rh, rm] = (reminderCfg.time || '21:00').split(':').map(Number);
+            const past = now.getHours() > rh || (now.getHours() === rh && now.getMinutes() >= rm);
+            const key = toISODateLocal(now);
+            document.getElementById('homeReminderText').textContent = `আজকের ঘর ${toBn(st.todayCell)} (${formatTaka(st.todayCell)}) এখনো জমা হয়নি।`;
+            if (past && lastReminderDate !== key && 'Notification' in window && Notification.permission === 'granted') {
+                lastReminderDate = key;
+                new Notification('আমানত ৩৬৫ রিমাইন্ডার', { body: `আজকের ঘর ${toBn(st.todayCell)} (${formatTaka(st.todayCell)}) জমা দিন!` });
+            }
+        }
+        setInterval(checkReminder, 60000);
+
+        // Export & Legacy-Safe Restore
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify({ appName: 'আমানত ৩৬৫', totalDays: TOTAL_DAYS, state, reminder: reminderCfg }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `amanat_365_backup_${toISODateLocal(new Date())}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON ব্যাকআপ ডাউনলোড হয়েছে ✓');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const rawDeposits = parsed?.state?.deposits || parsed?.deposits;
+                    if (!rawDeposits || typeof rawDeposits !== 'object') {
+                        showToast('সঠিক ব্যাকআপ ফাইল নয়!', 'error');
+                        return;
+                    }
+                    const cleaned = sanitizeDeposits(rawDeposits);
+                    const s = sumDeposits(cleaned.deposits);
+                    pendingImport = { cleaned, startDate: parsed?.state?.startDate || parsed?.startDate };
+                    let note = cleaned.excluded366
+                        ? ' (পুরানো ব্যাকআপের দিন ৩৬৬ বাদ দিয়ে ১–৩৬৫ ঘর নেওয়া হবে।)'
+                        : '';
+                    document.getElementById('importPreviewText').textContent =
+                        `এই ব্যাকআপ ফাইলে ${toBn(s.count)}টি ঘরের মোট ${formatTaka(s.total)} টাকার রেকর্ড পাওয়া গেছে।${note}`;
+                    openModal('importModal');
+                } catch (err) {
+                    showToast('ব্যাকআপ ফাইলটি পড়া যায়নি!', 'error');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        document.getElementById('btnConfirmImport').addEventListener('click', () => {
+            if (!pendingImport) return;
+            let added = 0;
+            Object.keys(pendingImport.cleaned.deposits).forEach(k => {
+                if (!state.deposits[k]) {
+                    state.deposits[k] = pendingImport.cleaned.deposits[k];
+                    added++;
+                }
+            });
+            if (pendingImport.startDate) state.startDate = pendingImport.startDate;
+            const had366 = pendingImport.cleaned.excluded366;
+            pendingImport = null;
+            closeModal('importModal');
+            saveLocal(true);
+            renderAll();
+            showToast(
+                `${toBn(added)}টি নতুন রেকর্ড রিস্টোর হয়েছে ✓` + (had366 ? ' (দিন ৩৬৬ বাদ দেওয়া হয়েছে)' : ''),
+                had366 ? 'warn' : 'success'
+            );
+        });
+
+        document.getElementById('btnExportCsv').addEventListener('click', () => {
+            const headers = ['ঘর নম্বর', 'পরিমাণ (টাকা)', 'বার', 'তারিখ', 'সময়', 'নোট'];
+            const rows = Object.values(state.deposits)
+                .sort((a, b) => a.day - b.day)
+                .map(it => [
+                    toBn(it.day),
+                    toBn(it.amount),
+                    formatBnWeekday(it.timestamp),
+                    formatBnDate(it.timestamp),
+                    formatBnTime(it.timestamp),
+                    `"${String(it.note || '').replace(/"/g, '""')}"`
+                ].join(','));
+            const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `amanat_365_report_${toISODateLocal(new Date())}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('বাংলা CSV রিপোর্ট ডাউনলোড হয়েছে ✓');
+        });
+
+        // Double Confirm Reset
+        document.getElementById('btnOpenReset').addEventListener('click', () => {
+            document.getElementById('resetPhraseInput').value = '';
+            openModal('resetModal');
+        });
+
+        document.getElementById('btnConfirmReset').addEventListener('click', async () => {
+            const phrase = document.getElementById('resetPhraseInput').value.trim();
+            if (phrase !== 'রিসেট') {
+                showToast('নিশ্চিত করতে বক্সে সঠিকভাবে "রিসেট" লিখুন।', 'warn');
+                return;
+            }
+            const syncReset = document.getElementById('resetSyncDriveCheck').checked;
+            state = emptyState();
+            saveLocal(false);
+            closeModal('resetModal');
+            renderAll();
+            showToast('সব সঞ্চয় রেকর্ড রিসেট করা হয়েছে।');
+            if (syncReset && isTokenValid()) await uploadToDrive(true);
+        });
+
+        // PWA Install Prompt
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault();
+            deferredPwaPrompt = e;
+            document.getElementById('btnInstallPwa').classList.remove('hidden');
+        });
+        document.getElementById('btnInstallPwa').addEventListener('click', async () => {
+            if (!deferredPwaPrompt) return;
+            deferredPwaPrompt.prompt();
+            await deferredPwaPrompt.userChoice;
+            deferredPwaPrompt = null;
+            document.getElementById('btnInstallPwa').classList.add('hidden');
+        });
+
+        /* =====================================================================
+         * ইনিশিয়ালাইজেশন
+         * ===================================================================== */
+        loadLocal();
+        renderAll();
+        checkReminder();
+    </script>
+</body>
+</html>
